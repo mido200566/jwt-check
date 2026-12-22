@@ -98,3 +98,13 @@ def test_token_typed_as_argument_is_not_repeated(extra, capsys):
     except SystemExit as stop:
         assert stop.code == 2
     assert token not in str(capsys.readouterr())
+
+
+def test_future_iat_does_not_hide_long_lifetime():
+    assert "longer than 24 hours" in messages(make({"alg": "RS256"}, {"iat": 900000, "exp": 900060}, "x"))
+
+
+def test_utf16_wordlist_is_refused(tmp_path):
+    (tmp_path / "t").write_text(make({"alg": "HS256"}, {"exp": 2}, "zzz"))
+    (tmp_path / "w").write_text("zzz", encoding="utf-16")
+    assert jwtcheck.main([str(tmp_path / "t"), "--wordlist", str(tmp_path / "w")]) == 2

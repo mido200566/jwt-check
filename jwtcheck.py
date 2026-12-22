@@ -97,7 +97,8 @@ def check(token, now=None, words=COMMON_SECRETS, audience=None, issuer=None):
     elif is_time(expires):
         if expires <= now:
             add("INFO", "token has expired")
-        elif expires - (issued if is_time(issued) else now) > 86400:
+        # min(): a future iat must not make a long lifetime look short.
+        elif expires - (min(issued, now) if is_time(issued) else now) > 86400:
             add("LOW", "lifetime is longer than 24 hours")
     if is_time(not_before) and not_before > now:
         add("INFO", "token is not valid yet (nbf)")
@@ -117,6 +118,8 @@ def check(token, now=None, words=COMMON_SECRETS, audience=None, issuer=None):
 def read_words(handle):
     """Yield one secret per line, as bytes, without loading the whole file."""
     for line in handle:
+        if line.startswith((codecs.BOM_UTF16_LE, codecs.BOM_UTF16_BE)):
+            raise ValueError("save the word list as UTF-8, not UTF-16")
         word = line.removeprefix(codecs.BOM_UTF8).rstrip(b"\r\n")
         if word:
             yield word
