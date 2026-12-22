@@ -28,5 +28,6 @@ if __name__ == "__main__":
                               "a-long-random-demo-value-7f3a9c2e51")),
     ]:
         print(f"--- {title}")
-        for severity, message in jwtcheck.check(token) or [("OK", "no findings")]:
-            print(f"{severity:7} {message}")
+        ok = [{"severity": "OK", "message": "no findings"}]
+        for finding in jwtcheck.check(token)["findings"] or ok:
+            print(f"{finding['severity']:7} {finding['message']}")

@@ -2,3 +2,5 @@ EXPLAIN.md
 __pycache__/
 .pytest_cache/
 sample_synthetic.log
+token*.txt
+words*.txt
